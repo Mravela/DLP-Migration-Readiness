@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>MDA DLP → Purview · GTM Readiness · June 9, 2026</title>
+<script>
+  (() => {
+    const p = new URLSearchParams(window.location.search).get("clawpilotTheme");
+    const t = p || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg:#f0ede8; --cp-bg-elevated:#fcfbf8; --cp-surface:#ffffff;
+  --cp-surface-soft:#f5f5f5; --cp-border:#e0dbd4; --cp-border-strong:#919191;
+  --cp-text:#1e1e1e; --cp-text-muted:#6b6b6b; --cp-text-soft:#7a7a7a;
+  --cp-accent:#b11f4b; --cp-accent-soft:rgba(177,31,75,0.09); --cp-accent-fg:#ffffff;
+  --cp-success:#15803d; --cp-success-soft:rgba(21,128,61,0.09);
+  --cp-danger:#c81e1e; --cp-danger-soft:rgba(200,30,30,0.09);
+  --cp-warning:#b45309; --cp-warning-soft:rgba(180,83,9,0.10);
+  --cp-blue:#0369a1; --cp-blue-soft:rgba(3,105,161,0.09);
+  --cp-shadow:0 1px 4px rgba(0,0,0,0.08),0 0 1px rgba(0,0,0,0.06);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg:#2a2826; --cp-bg-elevated:#343231; --cp-surface:#1e1e1e;
+  --cp-surface-soft:#252525; --cp-border:#3a3a3a; --cp-border-strong:#5a5a5a;
+  --cp-text:#e0e0e0; --cp-text-muted:#909090; --cp-text-soft:#a8a8a8;
+  --cp-accent:#fd8ea1; --cp-accent-soft:rgba(253,142,161,0.13); --cp-accent-fg:#1a1a1a;
+  --cp-success:#4ade80; --cp-success-soft:rgba(74,222,128,0.11);
+  --cp-danger:#f87171; --cp-danger-soft:rgba(248,113,113,0.11);
+  --cp-warning:#fbbf24; --cp-warning-soft:rgba(251,191,36,0.11);
+  --cp-blue:#38bdf8; --cp-blue-soft:rgba(56,189,248,0.11);
+  --cp-shadow:0 1px 4px rgba(0,0,0,0.3),0 0 1px rgba(0,0,0,0.2);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif;background:var(--cp-bg);color:var(--cp-text);font-size:15px;min-height:100vh}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--cp-surface);border-bottom:1px solid var(--cp-border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:52px;gap:12px}
+.topbar-l{display:flex;align-items:center;gap:10px}
+.brand-dot{width:10px;height:10px;border-radius:50%;background:var(--cp-accent)}
+.topbar-title{font-size:17px;font-weight:700;color:var(--cp-text)}
+.topbar-sep{width:1px;height:18px;background:var(--cp-border);margin:0 4px}
+.topbar-sub{font-size:14px;color:var(--cp-text-muted)}
+.topbar-r{display:flex;align-items:center;gap:8px}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:6px;font-size:13px;font-weight:600}
+.tag-warn{background:var(--cp-warning-soft);color:var(--cp-warning)}
+.tag-success{background:var(--cp-success-soft);color:var(--cp-success)}
+.tag-muted{background:var(--cp-surface-soft);color:var(--cp-text-muted);border:1px solid var(--cp-border)}
+
+/* ── CONTENT ── */
+.content{padding:20px 24px}
+
+/* ── KPI ROW ── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.kpi{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:10px;padding:14px 16px;box-shadow:var(--cp-shadow);position:relative;overflow:hidden}
+.kpi-accent-bar{position:absolute;top:0;left:0;right:0;height:3px;border-radius:10px 10px 0 0}
+.kpi-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--cp-text-muted);margin-bottom:6px}
+.kpi-value{font-size:30px;font-weight:800;line-height:1;letter-spacing:-.5px}
+.kpi-sub{font-size:13px;color:var(--cp-text-muted);margin-top:5px}
+
+/* ── PROGRESS BAR ── */
+.pbar-wrap{display:flex;align-items:center;gap:8px}
+.pbar{flex:1;height:6px;background:var(--cp-border);border-radius:99px;overflow:hidden}
+.pbar-fill{height:100%;border-radius:99px}
+.pbar-pct{font-size:13px;font-weight:700;width:28px;text-align:right}
+
+/* ── STATUS PILL ── */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:5px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.p-red{background:var(--cp-danger-soft);color:var(--cp-danger)}
+.p-yellow{background:var(--cp-warning-soft);color:var(--cp-warning)}
+.p-green{background:var(--cp-success-soft);color:var(--cp-success)}
+.p-blue{background:var(--cp-blue-soft);color:var(--cp-blue)}
+
+/* ── THEME CARDS ── */
+.cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tc{background:var(--cp-surface);border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.10);border:2px solid var(--cp-border)}
+.tc-hdr{padding:16px 18px 12px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.tc-title{font-size:16px;font-weight:800;margin-bottom:4px}
+.tc-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tc-tag{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:4px;background:rgba(0,0,0,0.06);border:1px solid rgba(0,0,0,0.10);color:inherit;opacity:0.85}
+.tc-status{text-align:right;flex-shrink:0}
+.tc-eta{font-size:12px;margin-top:5px;font-weight:600;opacity:0.75}
+.tc-pbar{padding:10px 18px 14px;background:var(--cp-surface)}
+.tc-body{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--cp-border)}
+.tc-col{padding:14px 18px}
+.tc-col:first-child{border-right:1px solid var(--cp-border)}
+.tc-col-hdr{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--cp-text-muted);margin-bottom:8px}
+.tc-item{font-size:13px;color:var(--cp-text);padding:3px 0;display:flex;align-items:flex-start;gap:6px;line-height:1.4}
+.tc-item::before{content:"·";color:var(--cp-text-muted);flex-shrink:0;font-weight:700}
+.tc-pend{color:var(--cp-danger)!important;font-weight:600}
+.tc-warn{color:var(--cp-warning)!important;font-weight:600}
+
+/* ── FOOTER ── */
+.footer{text-align:center;padding:12px 24px;font-size:13px;color:var(--cp-text-muted);border-top:1px solid var(--cp-border);margin-top:8px}
+
+@media(max-width:900px){.kpi-row{grid-template-columns:repeat(2,1fr)}.cards-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.topbar{padding:0 12px}.content{padding:14px 12px}.tc-body{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-l">
+    <div class="brand-dot"></div>
+    <span class="topbar-title">MDA DLP → Purview Migration</span>
+    <div class="topbar-sep"></div>
+    <span class="topbar-sub">GTM Readiness · June 9, 2026</span>
+  </div>
+  <div class="topbar-r">
+    <span class="tag tag-success">72% Overall GTM</span>
+    <span class="tag tag-warn">⏳ Comms: Purview Mktg Sign-off Pending</span>
+    <span class="tag tag-muted">Hard EoL: Jan 6, 2027</span>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- KPI Row -->
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-accent-bar" style="background:var(--cp-success)"></div>
+      <div class="kpi-label">Complete</div>
+      <div class="kpi-value" style="color:var(--cp-success)">1</div>
+      <div class="kpi-sub">1P Parity GA</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent-bar" style="background:var(--cp-warning)"></div>
+      <div class="kpi-label">In Progress</div>
+      <div class="kpi-value" style="color:var(--cp-warning)">6</div>
+      <div class="kpi-sub">Comms · Docs · Field · CSS · Tool · Tracking</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent-bar" style="background:var(--cp-danger)"></div>
+      <div class="kpi-label">At Risk</div>
+      <div class="kpi-value" style="color:var(--cp-danger)">1</div>
+      <div class="kpi-sub">Comms (Purview sign-off)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent-bar" style="background:var(--cp-success)"></div>
+      <div class="kpi-label">Overall GTM</div>
+      <div class="kpi-value" style="color:var(--cp-success)">72%</div>
+      <div class="kpi-sub">↑ 10pts from last week</div>
+    </div>
+  </div>
+
+  <!-- Cards Grid -->
+  <div class="cards-grid">
+
+    <!-- 1 · Customer Comms -->
+    <div class="tc" style="border-color:var(--cp-warning)">
+      <div class="tc-hdr" style="background:var(--cp-warning-soft)">
+        <div>
+          <div class="tc-title" style="color:var(--cp-warning)">📣 Customer Comms</div>
+          <div class="tc-tags"><span class="tc-tag">MC Post</span><span class="tc-tag">Banners</span><span class="tc-tag">CELA Sign-off</span></div>
+        </div>
+        <div class="tc-status">
+          <span class="pill p-yellow">⏳ Purview Sign-off Pending</span>
+          <div class="tc-eta" style="color:var(--cp-warning)">MDA Mktg ✅ · Purview Mktg ⏳</div>
+        </div>
+      </div>
+      <div class="tc-pbar"><div class="pbar-wrap"><div class="pbar"><div class="pbar-fill" style="width:75%;background:var(--cp-warning)"></div></div><span class="pbar-pct" style="color:var(--cp-warning)">75%</span></div></div>
+      <div class="tc-body">
+        <div class="tc-col">
+          <div class="tc-col-hdr">✅ Done</div>
+          <div class="tc-item">MDA Marketing review complete</div>
+          <div class="tc-item">Draft comms materials prepared</div>
+          <div class="tc-item">MC post draft ready</div>
+        </div>
+        <div class="tc-col">
+          <div class="tc-col-hdr">⏳ Pending</div>
+          <div class="tc-item tc-pend">Purview Marketing sign-off (gates GTM)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 · Migration Tool Readiness -->
+    <div class="tc" style="border-color:var(--cp-success)">
+      <div class="tc-hdr" style="background:var(--cp-success-soft)">
+        <div>
+          <div class="tc-title" style="color:var(--cp-success)">⚙️ Migration Tool Readiness</div>
+          <div class="tc-tags"><span class="tc-tag">Scope Locked</span><span class="tc-tag">POC Jun 20</span><span class="tc-tag">E2E Flow</span></div>
+        </div>
+        <div class="tc-status">
+          <span class="pill p-green">✅ Scope Locked</span>
+          <div class="tc-eta" style="color:var(--cp-success)">POC Target: Jun 20</div>
+        </div>
+      </div>
+      <div class="tc-pbar"><div class="pbar-wrap"><div class="pbar"><div class="pbar-fill" style="width:60%;background:var(--cp-success)"></div></div><span class="pbar-pct" style="color:var(--cp-success)">60%</span></div></div>
+      <div class="tc-body">
+        <div class="tc-col">
+          <div class="tc-col-hdr">✅ Done</div>
+          <div class="tc-item">Policy split engine specified</div>
+          <div class="tc-item">Can/Partial/Cannot Migrate logic defined</div>
+          <div class="tc-item">SMEs given heads up</div>
+        </div>
+        <div class="tc-col">
+          <div class="tc-col-hdr">⏳ Pending</div>
+          <div class="tc-item tc-warn">POC build — target Jun 20</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 · Migration Resources Readiness -->
+    <div class="tc" style="border-color:var(--cp-success)">
+      <div class="tc-hdr" style="background:var(--cp-success-soft)">
+        <div>
+          <div class="tc-title" style="color:var(--cp-success)">📘 Migration Resources Readiness</div>
+          <div class="tc-tags"><span class="tc-tag">Playbooks</span><span class="tc-tag">FAQs</span><span class="tc-tag">Parity Gaps</span></div>
+        </div>
+        <div class="tc-status">
+          <span class="pill p-green">🟢 Near Ready</span>
+          <div class="tc-eta" style="color:var(--cp-success)">CxE · Next week</div>
+        </div>
+      </div>
+      <div class="tc-pbar"><div class="pbar-wrap"><div class="pbar"><div class="pbar-fill" style="width:80%;background:var(--cp-success)"></div></div><span class="pbar-pct" style="color:var(--cp-success)">80%</span></div></div>
+      <div class="tc-body">
+        <div class="tc-col">
+          <div class="tc-col-hdr">✅ Done</div>
+          <div class="tc-item">Escalation playbook live</div>
+          <div class="tc-item">1P &amp; 3P resources ready</div>
+          <div class="tc-item">FAQ base created</div>
+          <div class="tc-item">CSS toolkit content updated (Jun 8)</div>
+        </div>
+        <div class="tc-col">
+          <div class="tc-col-hdr">⏳ Pending</div>
+          <div class="tc-item tc-pend">3P playbooks + gap scenarios</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 · Supportability / CSS -->
+    <div class="tc" style="border-color:var(--cp-warning)">
+      <div class="tc-hdr" style="background:var(--cp-warning-soft)">
+        <div>
+          <div class="tc-title" style="color:var(--cp-warning)">🛡 Supportability / CSS</div>
+          <div class="tc-tags"><span class="tc-tag">CSS Toolkit</span><span class="tc-tag">Handshake SOP</span><span class="tc-tag">Escalation</span></div>
+        </div>
+        <div class="tc-status">
+          <span class="pill p-yellow">🟡 Sessions Planned</span>
+          <div class="tc-eta" style="color:var(--cp-warning)">CSS Sessions: 3rd wk Jun</div>
+        </div>
+      </div>
+      <div class="tc-pbar"><div class="pbar-wrap"><div class="pbar"><div class="pbar-fill" style="width:65%;background:var(--cp-warning)"></div></div><span class="pbar-pct" style="color:var(--cp-warning)">65%</span></div></div>
+      <div class="tc-body">
+        <div class="tc-col">
+          <div class="tc-col-hdr">✅ Done</div>
+          <div class="tc-item">CSS toolkit updated (Jun 8)</div>
+          <div class="tc-item">MDA↔Purview handshake SOP defined</div>
+          <div class="tc-item">Office hours (MDA + Purview, 6 mo)</div>
+        </div>
+        <div class="tc-col">
+          <div class="tc-col-hdr">⏳ Pending</div>
+          <div class="tc-item tc-warn">CSS enablement sessions to be formally scheduled (planned 3rd wk Jun)</div>
+          <div class="tc-item tc-warn">Promo SKU / licensing guidance confirmed</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 · Migration Tracking — full width -->
+    <div class="tc" style="grid-column:1/-1;border-color:var(--cp-blue)">
+      <div class="tc-hdr" style="background:var(--cp-blue-soft)">
+        <div>
+          <div class="tc-title" style="color:var(--cp-blue)">📊 Migration Tracking</div>
+          <div class="tc-tags"><span class="tc-tag">~12K Tenants</span><span class="tc-tag">Purview Alignment</span><span class="tc-tag">Dashboard TBD</span></div>
+        </div>
+        <div class="tc-status">
+          <span class="pill p-blue">🔵 In Progress</span>
+          <div class="tc-eta" style="color:var(--cp-blue)">PM · TBD</div>
+        </div>
+      </div>
+      <div class="tc-pbar"><div class="pbar-wrap"><div class="pbar"><div class="pbar-fill" style="width:25%;background:var(--cp-blue)"></div></div><span class="pbar-pct" style="color:var(--cp-blue)">25%</span></div></div>
+      <div class="tc-body">
+        <div class="tc-col">
+          <div class="tc-col-hdr">✅ Done</div>
+          <div class="tc-item">Discussions with Purview team in progress</div>
+        </div>
+        <div class="tc-col">
+          <div class="tc-col-hdr">⏳ Pending</div>
+          <div class="tc-item tc-warn">Purview alignment pending</div>
+          <div class="tc-item tc-warn">Single migration dashboard to replace fragmented trackers</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer">MDA DLP Deprecation · GTM Readiness View · June 9, 2026 · For internal sharing only</div>
+
+</body>
+</html>
